@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>うーままの年末大感謝祭</title>
+<style>
+/* VOICE: 年末のお祝い感＋ママに寄りそうやさしさ
+   IDEA: ピンクゴールドの招待状。中身は「30年後の家計」の絵
+   PICTURE: 毎月3万円が育っていく曲線(元本との差が見える)
+   COLOUR: ローズゴールド×こげ茶×クリーム、ゴールドは差し色
+   LAYOUT: スマホ1カラム。ヒーロー→悩み→面談→特典→流れ→FAQ、下に固定ボタン */
+:root{color-scheme:light;--bg:#FDF3F1;--ink:#4A2630;--rose:#B9616A;--rose2:#C9787A;--soft:#F7DCD6;--line:#F2C9C1;--dark:#5A2E3A;--gold:#D4A853}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-x:clip;padding-bottom:90px}
+.wrap{max-width:600px;margin:0 auto}
+.band{padding:36px 20px}
+.hero{background:radial-gradient(circle at 80% 0%,#FBE3DC 0%,#FDF3F1 55%);padding:30px 20px 26px;text-align:center}
+.badge{display:inline-block;background:var(--dark);color:#F9DCD3;font-weight:700;font-size:13px;padding:5px 16px;border-radius:20px}
+.hero h1{font-size:clamp(30px,8.5vw,44px);line-height:1.2;margin:14px 0 8px;color:var(--dark);text-wrap:balance}
+.hero h1 span{display:block;font-size:.62em;color:var(--rose)}
+.catch{font-size:17px;font-weight:700;color:var(--rose)}
+.fig{background:#fff;border:2px solid var(--line);border-radius:22px;margin:20px 0 6px;padding:16px 12px 10px;box-shadow:0 8px 20px rgba(120,50,60,.1)}
+.fig .k{font-size:14px;font-weight:700}
+.fig .num{font-size:clamp(40px,12vw,58px);font-weight:900;color:var(--rose);line-height:1.1}
+.fig .num small{font-size:.45em}
+.svgw{position:relative;height:190px;margin-top:6px}
+.svgw svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;justify-content:center;gap:14px;font-size:12px;color:#6B3D47;margin-top:4px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.fn{font-size:11.5px;color:#8A5560;margin-top:6px}
+.dead{margin-top:16px;background:var(--dark);color:#FBE7E1;border-radius:16px;padding:12px;font-weight:700}
+.dead b{color:#fff;font-size:20px}
+h2{font-size:clamp(22px,6vw,28px);line-height:1.35;text-align:center;margin-bottom:18px;color:var(--dark);text-wrap:balance}
+h2 em{font-style:normal;color:var(--rose)}
+.worry{display:grid;gap:10px}
+.worry div{background:#fff;border-radius:14px;padding:12px 14px;border-left:6px solid var(--rose2);font-weight:700}
+.solve{text-align:center;margin-top:18px;font-weight:700}
+.three{display:grid;gap:12px}
+.three div{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px}
+.three b{display:block;font-size:18px;color:var(--rose)}
+.three p{font-size:14.5px;margin-top:4px}
+.info{background:#fff;border-radius:18px;margin-top:16px;overflow:hidden;border:2px solid var(--line)}
+.info div{display:grid;grid-template-columns:7em 1fr;padding:11px 14px;border-bottom:1px solid #F5E2DD;font-size:15px}
+.info div:last-child{border-bottom:none}
+.info dt{font-weight:700;color:var(--rose)}
+.tok{background:linear-gradient(160deg,#5A2E3A,#7A3E4C);color:#FBE7E1}
+.tok h2{color:#fff}.tok h2 em{color:#F6C9BE}
+.tk-h{font-weight:900;font-size:17px;margin:18px 0 8px;color:#F6C9BE;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g{background:rgba(255,255,255,.1);border:1px solid rgba(246,201,190,.35);border-radius:14px;padding:12px;min-height:96px}
+.g .no{font-size:11px;font-weight:900;color:var(--gold);letter-spacing:.08em}
+.g b{display:block;font-size:15px;line-height:1.4;color:#fff;margin-top:2px}
+.g p{font-size:12px;opacity:.85;margin-top:4px;line-height:1.5}
+.g.star{background:linear-gradient(135deg,rgba(246,201,190,.35),rgba(212,168,83,.25));border-color:var(--gold)}
+.flow{display:grid;gap:0}
+.st{display:grid;grid-template-columns:44px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.st:not(:last-child):before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+.st i{width:44px;height:44px;border-radius:50%;background:var(--rose2);color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center}
+.st b{display:block;font-size:16px}.st p{font-size:14px;color:#6B3D47}
+details{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+summary{font-weight:700;cursor:pointer;list-style:none;min-height:24px}
+summary:before{content:"Q. ";color:var(--rose)}
+details p{font-size:14.5px;margin-top:8px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:18px;color:#fff;padding:16px;border-radius:40px;background:linear-gradient(90deg,#C9787A,#B9616A);box-shadow:0 8px 18px rgba(185,97,106,.4);margin-top:18px}
+.btn small{display:block;font-size:12px;font-weight:700;opacity:.9}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.fix{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(253,243,241,.94);backdrop-filter:blur(6px);border-top:1px solid var(--line);z-index:5}
+.fix .btn{max-width:560px;margin:0 auto;padding:12px;font-size:16px}
+.note{font-size:11.5px;color:#8A5560;line-height:1.7}
+.closed .btn{background:#B9A9A6;box-shadow:none;pointer-events:none}
+</style></head><body>
+<div class="wrap">
+
+<section class="hero">
+ <span class="badge">2日間限定・無料面談</span>
+ <h1><span>うーままの</span>年末大感謝祭！</h1>
+ <p class="catch">2026年で、お金の不安ともさよならする</p>
+ <div class="fig">
+  <div class="k">毎月3万円を30年続けると</div>
+  <div class="num">約4,000<small>万円</small></div>
+  <div class="k" style="color:#6B3D47;font-weight:400;font-size:13px">も目指せる(積み立てたお金は1,080万円)</div>
+  <div class="svgw"><svg id="curve" role="img" aria-label="毎月3万円を年7.5%で30年運用したときの資産の育ち方"></svg></div>
+  <div class="leg"><span><i style="background:#C9787A"></i>増えた分</span><span><i style="background:#EBD3CD"></i>積み立てたお金</span></div>
+  <p class="fn">※毎月3万円を年利7.5%で30年運用した場合の試算です。税金・手数料は考えていません。将来の運用成果を約束するものではありません。</p>
+ </div>
+ <div class="dead">申し込みは <b>12/9(水) 24時</b> まで</div>
+</section>
+
+<section class="band">
+ <h2>こんなこと、<em>思っていませんか？</em></h2>
+ <div class="worry">
+  <div>ポイ活はしてるけど、お金が貯まってる気がしない</div>
+  <div>NISAが気になるけど、何から始めればいいかわからない</div>
+  <div>子どもの教育費や老後のお金が、なんとなく不安</div>
+  <div>ウエル活の上限が変わって、やり方を見直したい</div>
+ </div>
+ <p class="solve">ひとつでも当てはまったら、<br>年末のうちに一度、家計を一緒に整理しませんか☺️</p>
+</section>
+
+<section class="band" style="padding-top:0">
+ <h2>この面談で<em>わかること</em></h2>
+ <div class="three">
+  <div><b>① 毎月3万円をつくる方法</b><p>ポイ活・ウエル活・固定費の見直しで、投資に回すお金を「がまん」ではなく「仕組み」でつくります。</p></div>
+  <div><b>② あなたに合うNISAの始め方</b><p>普通の主婦でも続けられる、ムリのない金額と順番を一緒に考えます。</p></div>
+  <div><b>③ 30年後までの道すじ</b><p>教育費や老後も見すえて、あなたの家の「これから」を数字で見える化します。</p></div>
+ </div>
+ <dl class="info">
+  <div><dt>時間</dt><dd>45分</dd></div>
+  <div><dt>場所</dt><dd>Zoom(おうちから参加できます)</dd></div>
+  <div><dt>料金</dt><dd>無料</dd></div>
+  <div><dt>実施期間</dt><dd>12月中(予約カレンダーから好きな日時を選べます)</dd></div>
+  <div><dt>担当</dt><dd>うーままのチームのお金の先生</dd></div>
+ </dl>
+</section>
+
+<section class="band tok">
+ <h2>面談に参加すると<br><em>豪華12大特典</em>プレゼント</h2>
+ <div class="tk-h">予約してすぐ届く 予約特典4つ</div>
+ <div class="grid" id="g1"></div>
+ <div class="tk-h">面談のあとに届く 参加特典8つ</div>
+ <div class="grid" id="g2"></div>
+ <p class="note" style="color:#F6C9BE;margin-top:12px">※マネコモ生の方には、特典をマネLabでお配りします。</p>
+</section>
+
+<section class="band">
+ <h2>参加までの<em>流れ</em></h2>
+ <div class="flow">
+  <div class="st"><i>1</i><div><b>下のボタンから予約</b><p>カレンダーから、都合のいい日時を選ぶだけ。</p></div></div>
+  <div class="st"><i>2</i><div><b>予約特典がすぐ届く</b><p>ポイ活完全ガイドや家計簿アプリが、LINEに届きます。</p></div></div>
+  <div class="st"><i>3</i><div><b>Zoomで45分の面談</b><p>顔出しなしでもOK。気になることを何でも聞いてください。</p></div></div>
+  <div class="st"><i>4</i><div><b>参加特典8つが届く</b><p>AI診断や節税シミュレーションシートなど、面談のあとにお渡しします。</p></div></div>
+ </div>
+ <a class="btn" href="#" id="cta1" target="_blank" rel="noopener">無料面談を予約する<small>12/9(水) 24時まで</small></a>
+</section>
+
+<section class="band" style="padding-top:0">
+ <h2>よくある<em>質問</em></h2>
+ <details><summary>投資をしたことがなくても大丈夫？</summary><p>大丈夫です。今やっていることを一緒に整理するところから始めます。</p></details>
+ <details><summary>無理に何かをすすめられませんか？</summary><p>あなたの家計に合わせて、今できることをお伝えします。特典は面談に参加いただければ、もれなくお渡しします。</p></details>
+ <details><summary>前に面談を受けたことがあっても申し込める？</summary><p>今回は特別に、以前面談を受けた方もお申し込みいただけます。</p></details>
+ <details><summary>子どもがいても参加できる？</summary><p>Zoomなので、おうちから参加できます。お子さんがそばにいても大丈夫です。</p></details>
+</section>
+
+<section class="band" style="padding-top:0"><p class="note">※面談では、特定の金融商品の売買をおすすめすることはありません。投資には元本割れのリスクがあります。<br>※特典の内容は変わる場合があります。</p></section>
+</div>
+
+<div class="fix" id="fix"><a class="btn" href="#" id="cta2" target="_blank" rel="noopener">無料面談を予約する<small id="left">12/9(水) 24時まで</small></a></div>
+
+<script>
+{
+const RESERVE_URL="#"; // エルメの予約カレンダーのURLを入れる
+const DEADLINE=new Date("2026-12-10T00:00:00+09:00");
+for(const id of ["cta1","cta2"]){document.getElementById(id).href=RESERVE_URL}
+
+const G1=[["ポイ活完全ガイド","楽天・ウエル活など全11種類"],["家計簿アプリ","設定は面談で一緒にやろうね"],["ディズニーを格安で行く方法","チケット・移動・宿泊まで"],["夏期講習3Daysのスライド","ウエル活・優待クロス・次の一歩"]];
+const G2=[["AI診断① 優待クロスおすすめ診断","12〜3月の優待から5つピックアップ",1],["AI診断② 年間いくら浮くか診断","見直しで1年にいくら浮くかわかる",1],["節税シミュレーションシート","いくら節税できるか数字で出す",1],["マイル交換ルート早見表","JAL・ANAのお得なルート"],["カード決済額の達成プランシート","入会特典の条件に届くか計算"],["優待クロス取引 資料6点セット","やり方から口座開設まで"],["楽天証券 らくらく優待取引の手順","画面つきで迷わない"],["WAON POINT交換ルート図","ポイントサイトからウエル活へ"]];
+const card=(a,i,off)=>`<div class="g${a[2]?" star":""}"><div class="no">特典${String(i+off).padStart(2,"0")}</div><b>${a[0]}</b><p>${a[1]}</p></div>`;
+document.getElementById("g1").innerHTML=G1.map((a,i)=>card(a,i,1)).join("");
+document.getElementById("g2").innerHTML=G2.map((a,i)=>card(a,i,5)).join("");
+
+/* 曲線 */
+const s=document.getElementById("curve");
+const pts=[];let v=0;const r=0.075/12;for(let m=0;m<=360;m++){if(m>0)v=v*(1+r)+30000;if(m%12===0)pts.push({y:m/12,v,p:30000*m})}
+const draw=()=>{const W=s.clientWidth,H=s.clientHeight,pad=8,max=42000000;
+ const X=y=>pad+(W-pad*2)*y/30, Y=val=>H-22-(H-34)*val/max;
+ const line=k=>pts.map((q,i)=>`${i?"L":"M"}${X(q.y).toFixed(1)},${Y(q[k]).toFixed(1)}`).join("");
+ const area=k=>line(k)+`L${X(30)},${Y(0)}L${X(0)},${Y(0)}Z`;
+ const last=pts[pts.length-1];
+ s.innerHTML=`<path d="${area("v")}" fill="#C9787A" opacity=".85"/><path d="${area("p")}" fill="#EBD3CD"/>
+ <path d="${line("v")}" fill="none" stroke="#B9616A" stroke-width="2.5"/>
+ ${[0,10,20,30].map(y=>`<text x="${X(y)}" y="${H-6}" font-size="11" fill="#8A5560" text-anchor="${y===0?"start":y===30?"end":"middle"}">${y===0?"いま":y+"年後"}</text>`).join("")}
+ <circle cx="${X(30)}" cy="${Y(last.v)}" r="5" fill="#D4A853" stroke="#fff" stroke-width="2"/>`};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+/* 締切(12/9 24時)と、復活募集(12/11 10時〜24時) */
+const REV_S=new Date("2026-12-11T10:00:00+09:00"),REV_E=new Date("2026-12-12T00:00:00+09:00");
+const tick=()=>{const now=Date.now(),el=document.getElementById("left");
+ let end=null,rev=false;
+ if(now<DEADLINE)end=DEADLINE; else if(now>=REV_S&&now<REV_E){end=REV_E;rev=true}
+ const open=!!end; document.body.classList.toggle("closed",!open);
+ for(const id of ["cta1","cta2"]){const b=document.getElementById(id);b.firstChild.textContent=open?"無料面談を予約する":"受付は終了しました"}
+ if(!open){el.textContent="たくさんのお申し込み、ありがとうございました";return}
+ const h=Math.floor((end-now)/3600000);
+ el.textContent=rev?`1回だけ募集を復活中！今日の24時まで(あと${h}時間)`:(h<48?`締め切りまで あと${h}時間`:"12/9(水) 24時まで");};
+tick();setInterval(tick,60000);
+}
+</script></body></html>

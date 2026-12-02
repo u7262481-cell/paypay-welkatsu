@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>うーままのAI診断</title>
+<style>
+/* VOICE: やさしいママ向け、でもお金の数字はきっちり
+   IDEA: ピンクゴールドの「診断カード」をめくる感覚
+   PICTURE: 結果カードそのものが主役
+   COLOUR: ローズゴールド×こげ茶×クリーム
+   LAYOUT: スマホ1カラム、質問→結果 */
+:root{color-scheme:light;--bg:#FDF3F1;--ink:#4A2630;--rose:#B9616A;--rose2:#C9787A;--soft:#F7DCD6;--line:#F2C9C1;--dark:#5A2E3A;--gold:#D4A853}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+.badge{display:inline-block;background:var(--dark);color:#F9DCD3;font-weight:700;font-size:12px;padding:4px 14px;border-radius:20px}
+h1{font-size:30px;line-height:1.25;margin:10px 0 6px;color:var(--rose)}
+.lead{font-size:14px;color:#6B3D47}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 4px}
+.tabs button{font:inherit;font-weight:700;font-size:15px;padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:56px}
+.tabs button.on{background:var(--dark);color:#FBE7E1;border-color:var(--dark)}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 16px;margin-top:14px;box-shadow:0 4px 12px rgba(120,50,60,.08)}
+h2{font-size:18px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.no{background:var(--rose2);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{cursor:pointer}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips span{display:inline-block;padding:9px 14px;border:2px solid #F2DCD7;border-radius:30px;font-size:14px;font-weight:700;min-height:44px;line-height:22px}
+.chips input:checked+span{background:var(--soft);border-color:var(--rose2);color:var(--rose)}
+.chips input:focus-visible+span{outline:3px solid var(--gold)}
+.hint{font-size:12.5px;color:#8A5560;margin:-4px 0 10px}
+.row{display:grid;grid-template-columns:1fr 128px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #F2DCD7}
+.row:last-child{border-bottom:none}
+.row b{font-size:14px}.row small{display:block;font-size:12px;color:#8A5560;font-weight:400}
+.yen{position:relative}.yen input{width:100%;font:inherit;font-size:16px;padding:8px 28px 8px 10px;border:2px solid #F2DCD7;border-radius:10px;text-align:right;color:var(--ink)}
+.yen:after{content:"円";position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:13px;color:#8A5560}
+.go{display:block;width:100%;margin-top:16px;font:inherit;font-weight:900;font-size:18px;padding:15px;border:none;border-radius:40px;color:#fff;cursor:pointer;background:linear-gradient(90deg,#C9787A,#B9616A);box-shadow:0 6px 14px rgba(185,97,106,.35)}
+.res{display:none;margin-top:18px}
+.res.show{display:block;animation:up .4s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.res.show{animation:none}}
+.rhead{background:linear-gradient(135deg,var(--dark),#7A3E4C);color:#FBE7E1;border-radius:18px;padding:18px 16px}
+.rhead .t{font-size:13px;color:#F6C9BE;font-weight:700}
+.rhead .big{font-size:clamp(28px,8vw,38px);font-weight:900;color:#fff;line-height:1.2}
+.pick{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin-top:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.pick .n{grid-row:span 3;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--rose);font-weight:900;display:flex;align-items:center;justify-content:center}
+.pick .nm{font-weight:900;font-size:16px}
+.pick .nm small{font-weight:400;color:#8A5560;font-size:12px;margin-left:4px}
+.pick .gift{font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:12px;font-weight:700;padding:2px 10px;border-radius:12px;background:#FBE9E5;color:#8A3E4A;white-space:nowrap}
+.tag.d{background:var(--dark);color:#F9DCD3}
+.why{grid-column:2;font-size:13px;color:#6B3D47}
+.ai{margin-top:12px;background:#FBE7E1;border-radius:16px;padding:14px;font-size:14.5px;white-space:pre-wrap}
+.ai .h{font-weight:900;color:var(--rose);margin-bottom:4px;white-space:normal}
+.bars{margin-top:12px;display:grid;gap:8px}
+.bar{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.bar .top{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.bar .top span:last-child{white-space:nowrap;color:var(--rose)}
+.bar .meter{height:10px;background:#F7E6E2;border-radius:6px;margin-top:6px;overflow:hidden}
+.bar .meter i{display:block;height:100%;background:linear-gradient(90deg,#EBB0A6,#B9616A)}
+.bar p{font-size:12.5px;color:#6B3D47;margin-top:4px}
+.cta{margin-top:14px;background:var(--dark);color:#FBE7E1;border-radius:16px;padding:14px;font-size:14px}
+.cta b{color:#F6C9BE}
+.note{font-size:11.5px;color:#8A5560;margin-top:16px;line-height:1.7}
+.empty{font-size:14px;color:#6B3D47;background:#fff;border-radius:14px;padding:14px;margin-top:10px;border:2px dashed var(--line)}
+</style></head><body><div class="wrap">
+<span class="badge">うーままの年末大感謝祭 面談特典</span>
+<h1>うーままの<br>AI診断</h1>
+<p class="lead">うーままがAIと一緒に調べて作った診断です。いくつか選ぶだけで、あなたに合う優待や、1年でいくら浮かせられそうかがわかります☺️</p>
+
+<div class="tabs" role="tablist">
+ <button id="tabA" class="on" role="tab" aria-selected="true">優待クロス<br>おすすめ診断</button>
+ <button id="tabB" role="tab" aria-selected="false">年間いくら<br>浮くか診断</button>
+</div>
+
+<!-- 診断① -->
+<section id="paneA">
+ <div class="card"><h2><span class="no">1</span>一時的に用意できるお金は？</h2>
+  <p class="hint">クロス取引では、株を買うお金が一時的に必要です(権利日のあとに戻ってきます)。</p>
+  <div class="chips" id="budget"></div></div>
+ <div class="card"><h2><span class="no">2</span>欲しい優待のジャンルは？</h2>
+  <p class="hint">いくつ選んでもOK。</p>
+  <div class="chips" id="genre"></div></div>
+ <div class="card"><h2><span class="no">3</span>家族は何人？</h2>
+  <div class="chips" id="family"></div></div>
+ <div class="card"><h2><span class="no">4</span>クロス取引の経験は？</h2>
+  <div class="chips" id="exp"></div>
+  <button class="go" id="goA">診断する</button></div>
+ <div class="res" id="resA"></div>
+</section>
+
+<!-- 診断② -->
+<section id="paneB" hidden>
+ <div class="card"><h2><span class="no">1</span>家族は何人？</h2>
+  <div class="chips" id="fam2"></div></div>
+ <div class="card"><h2><span class="no">2</span>毎月の支払い(だいたいでOK)</h2>
+  <div class="row"><div><b>スーパー・ネットスーパー</b><small>食費・日用品</small></div><div class="yen"><input type="number" inputmode="numeric" id="food" value="70000" min="0" step="1000"></div></div>
+  <div class="row"><div><b>ドラッグストア</b><small>ウエルシアなど</small></div><div class="yen"><input type="number" inputmode="numeric" id="drug" value="10000" min="0" step="1000"></div></div>
+  <div class="row"><div><b>スマホ代(家族全員分)</b><small>本体代は入れない</small></div><div class="yen"><input type="number" inputmode="numeric" id="phone" value="15000" min="0" step="500"></div></div>
+ </div>
+ <div class="card"><h2><span class="no">3</span>今やっているものは？</h2>
+  <p class="hint">やっているものだけ選んでね。</p>
+  <div class="chips" id="doing"></div>
+  <button class="go" id="goB">診断する</button></div>
+ <div class="res" id="resB"></div>
+</section>
+
+<p class="note">※この診断は情報提供のためのもので、特定の銘柄の売買をすすめるものではありません。投資は自分で判断してね。<br>※優待内容は2026年12月2日時点で各証券会社の優待ページなどで確認したものです。株価(必要なお金)は2026年の目安で、毎日変わります。<br>※クロス取引には、株を借りる料金(貸株料)や手数料がかかります。人気の銘柄は在庫がなくなることもあります。必ず「一般信用」で取引してね。<br>※「年間いくら浮くか」は、下に書いた前提で計算した目安です。</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chips=(id,name,opts,type,def)=>{$(id).innerHTML=opts.map(([v,l])=>`<label><input type="${type}" name="${name}" value="${v}" ${def.includes(v)?"checked":""}><span>${l}</span></label>`).join("")};
+const val=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);
+
+/* タブ */
+const tab=a=>{$("tabA").classList.toggle("on",a);$("tabB").classList.toggle("on",!a);$("tabA").setAttribute("aria-selected",a);$("tabB").setAttribute("aria-selected",!a);$("paneA").hidden=!a;$("paneB").hidden=a;try{history.replaceState(null,"",a?"#cross":"#ukasu")}catch(e){}};
+$("tabA").onclick=()=>tab(true);$("tabB").onclick=()=>tab(false);
+if(location.hash==="#ukasu")tab(false);
+
+/* 銘柄データ(2026/12/2確認) */
+const STOCKS=[
+ {nm:"グリーンランドリゾート",cd:"9656",m:"12月",last:"12/28(月)",price:6,g:"odekake",gift:"遊園地などの無料入場券2枚＋ホテル飲食割引券",val:2000,fam:"small",why:"6万円くらいから狙える、おでかけ系。近くに施設がある人向け"},
+ {nm:"クリエイト・レストランツ",cd:"3387",m:"2月",last:"2/24(水)",price:8,g:"gaishoku",gift:"しゃぶ菜・磯丸水産などで使える食事券1,500円分",val:1500,fam:"any",why:"使えるお店が多く、少ないお金で始めやすい"},
+ {nm:"パン・パシフィック(ドン・キホーテ)",cd:"7532",m:"12月",last:"12/28(月)",price:9,g:"kaimono",gift:"ドンキなどで使えるmajicaポイント300円分",val:300,fam:"any",why:"金額は小さめ。はじめての練習にぴったり"},
+ {nm:"カッパ・クリエイト(かっぱ寿司)",cd:"7421",m:"3月",last:"3/29(月)",price:15,g:"gaishoku",gift:"かっぱ寿司などで使える優待ポイント3,000円分",val:3000,fam:"big",why:"15万円前後で3,000円分。家族でお寿司に"},
+ {nm:"ビックカメラ",cd:"3048",m:"2月",last:"2/24(水)",price:17,g:"kaimono",gift:"お買物優待券2,000円分",val:2000,fam:"any",why:"日用品やお酒にも使えて、ほぼ現金感覚"},
+ {nm:"不二家",cd:"2211",m:"12月",last:"12/28(月)",price:24,g:"gaishoku",gift:"不二家のお店で使える優待券3,000円分(500円×6枚)",val:3000,fam:"kids",why:"ケーキやお菓子に。子どもがいるおうちに人気"},
+ {nm:"西松屋チェーン",cd:"7545",m:"2月(20日)",last:"2/17(水)",price:24,g:"kaimono",gift:"西松屋で使えるお買物カード1,000円分",val:1000,fam:"kids",why:"子ども服・ベビー用品に。権利日が20日なので早めに"},
+ {nm:"ANAホールディングス",cd:"9202",m:"3月",last:"3/29(月)",price:30,g:"odekake",gift:"国内線の株主優待割引運賃1枚＋グループ優待クーポン",val:0,fam:"any",why:"帰省や家族旅行で飛行機に乗る人向け"},
+ {nm:"すかいらーくHD",cd:"3197",m:"12月",last:"12/28(月)",price:37,g:"gaishoku",gift:"ガスト・バーミヤンなどで使える食事券2,000円分",val:2000,fam:"big",why:"★保有期間の条件なしでもらえるのは、この12月分が最後(2027年6月から6ヶ月以上の保有が必要)"},
+ {nm:"吉野家HD",cd:"9861",m:"2月",last:"2/24(水)",price:38,g:"gaishoku",gift:"吉野家・はなまるうどんなどの500円券4枚(2,000円分)",val:2000,fam:"any",why:"ランチに使いやすい定番。人気なので在庫は早めにチェック"},
+ {nm:"トリドールHD(丸亀製麺)",cd:"3397",m:"3月",last:"3/29(月)",price:40,g:"gaishoku",gift:"丸亀製麺などで使える優待カード3,000円分",val:3000,fam:"big",why:"10円単位で使えて、家族のランチに便利"},
+ {nm:"ゼンショーHD(すき家・はま寿司)",cd:"7550",m:"3月",last:"3/29(月)",price:85,g:"gaishoku",gift:"すき家・はま寿司・ココスなどの食事券1,000円分",val:1000,fam:"any",why:"使えるお店はとても多いけど、必要なお金は80〜90万円くらい"}
+];
+const ORDER={"12月":1,"2月(20日)":2,"2月":3,"3月":4};
+
+chips("budget","bud",[["10","10万円まで"],["30","30万円まで"],["50","50万円まで"],["100","100万円まで"]],"radio",["30"]);
+chips("genre","gen",[["gaishoku","外食・グルメ"],["kaimono","お買いもの"],["odekake","おでかけ・旅行"]],"checkbox",["gaishoku","kaimono"]);
+chips("family","fam",[["1","1〜2人"],["3","3〜4人"],["5","5人以上"]],"radio",["3"]);
+chips("exp","exp",[["no","まだやったことない"],["yes","やったことある"]],"radio",["no"]);
+
+function shindanA(){
+ const bud=+(val("bud")[0]||30), gen=val("gen"), fam=+(val("fam")[0]||3), exp=val("exp")[0]||"no";
+ const pool=STOCKS.filter(s=>s.price<=bud);
+ const sc=s=>{let p=0;if(!gen.length||gen.includes(s.g))p+=10;
+  if(fam>=3&&(s.fam==="big"||s.fam==="kids"))p+=3; if(fam<3&&s.fam==="small")p+=2;
+  if(exp==="no"&&s.price<=15)p+=2; p+=Math.min(4,(s.val/(s.price*10000))*100*1.2); if(s.cd==="3197")p+=2; return p};
+ const picks=pool.map(s=>({...s,sc:sc(s)})).sort((a,b)=>b.sc-a.sc).slice(0,5).sort((a,b)=>ORDER[a.m]-ORDER[b.m]);
+ const r=$("resA");
+ if(!picks.length){r.innerHTML=`<div class="empty">この条件に合う銘柄が見つかりませんでした。予算を少し広げてみてね。</div>`;r.classList.add("show");return}
+ r.innerHTML=`<div class="rhead"><div class="t">あなたにおすすめの優待クロス</div><div class="big">${picks.length}つピックアップ</div><div style="font-size:13px;margin-top:4px">12〜3月に権利がくる銘柄から、権利日が近い順に並べました</div></div>`+
+ picks.map((s,i)=>`<div class="pick"><div class="n">✓</div><div class="nm">${esc(s.nm)}<small>${esc(s.cd)}</small></div><div class="gift">${esc(s.gift)}</div><div class="tags"><span class="tag d">${esc(s.m)}権利</span><span class="tag">最終日 ${esc(s.last)}</span><span class="tag">必要なお金 約${s.price}万円</span></div><div class="why">${esc(s.why)}</div></div>`).join("")+
+ `<div class="ai" id="aiA"><div class="h">うーまま×AIのひとこと</div><span id="aiAt"></span></div>
+  <div class="cta"><b>やり方がわからなくても大丈夫。</b>証券口座の準備や、在庫の取り方は面談で一緒に確認しましょう💕</div>`;
+ r.classList.add("show");
+ const fallback=exp==="no"
+  ?"はじめてなら、まずは必要なお金が少ない銘柄で1回やってみるのがおすすめです。「一般信用で売る」ことだけは必ず守ってね。"
+  :"経験があるなら、人気の銘柄は在庫が早くなくなるので、在庫が出る日を先にチェックしておきましょう。";
+ aiComment("aiAt",fallback,
+  `あなたは家計の先生「うーまま」の口調で話すアシスタントです。ママ向けに、やさしく短く(150字以内、2〜3文)コメントしてください。特定の銘柄を「買うべき」とは言わず、順位もつけないこと。株価の予想もしないこと。
+条件：予算${bud}万円まで／家族${fam===1?"1〜2人":fam===3?"3〜4人":"5人以上"}／クロス取引の経験${exp==="no"?"なし":"あり"}
+ピックアップ：${picks.map(s=>`${s.nm}(${s.m}・${s.gift})`).join("、")}
+これらの優待をどう使うと家族が楽しめそうか、最初の一歩として何に気をつけるかを書いてください。最後に絵文字を1つつけてください。`);
+ r.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("goA").onclick=shindanA;
+
+/* 診断② */
+chips("fam2","fam2",[["1","1人"],["2","2人"],["3","3人"],["4","4人"],["5","5人以上"]],"radio",["4"]);
+chips("doing","do",[["card","支払いはほぼカード・スマホ決済"],["well","ウエル活"],["cross","優待クロス"],["sim","格安SIM・格安プラン"],["furusato","ふるさと納税"]],"checkbox",[]);
+const yen=n=>Math.round(n).toLocaleString()+"円";
+function shindanB(){
+ const fam=+(val("fam2")[0]||4), d=val("do");
+ const food=Math.max(0,+$("food").value||0), drug=Math.max(0,+$("drug").value||0), phone=Math.max(0,+$("phone").value||0);
+ const items=[];
+ if(!d.includes("card")) items.push({t:"支払いをカード・スマホ決済にまとめる",v:(food+drug)*12*0.01,p:"スーパーとドラッグストアの支払いに1%のポイントがつく前提"});
+ if(!d.includes("well")){const use=Math.min(drug,7500);items.push({t:"ウエル活をはじめる",v:use/1.5*0.5*12,p:"毎月20日にポイントを1.5倍で使う前提(1日5,000ポイント＝7,500円分まで)"});}
+ if(!d.includes("sim")){const per=fam>0?phone/fam:0; if(per>3000) items.push({t:"スマホを格安プランにする",v:(per-2000)*fam*12*0.6,p:"1人あたり月2,000円のプランにした場合の6割くらいを目安に計算"});}
+ if(!d.includes("cross")) items.push({t:"優待クロスで食事券などをもらう",v:12000,p:"1回3,000円分の優待を年4回、貸株料などのコストを引く前の目安"});
+ const total=items.reduce((a,b)=>a+b.v,0), max=Math.max(1,...items.map(i=>i.v));
+ const r=$("resB");
+ r.innerHTML=`<div class="rhead"><div class="t">今のやり方を少し変えると、1年で</div><div class="big">約 ${yen(Math.floor(total/1000)*1000)}</div><div style="font-size:13px;margin-top:4px">浮かせられるかもしれません(目安)</div></div>`+
+  (items.length?`<div class="bars">${items.sort((a,b)=>b.v-a.v).map(i=>`<div class="bar"><div class="top"><span>${esc(i.t)}</span><span>約${yen(Math.floor(i.v/100)*100)}</span></div><div class="meter"><i style="width:${Math.round(i.v/max*100)}%"></i></div><p>${esc(i.p)}</p></div>`).join("")}</div>`:`<div class="empty">もう全部やっていますね！ここから先は、家計に合わせた細かい見直しになります。</div>`)+
+  (d.includes("furusato")?"":`<div class="bar" style="margin-top:8px"><div class="top"><span>ふるさと納税</span><span>面談で計算</span></div><p>いくらまで寄付できるかは収入で変わるので、面談で「節税シミュレーションシート」を使って一緒に計算します。</p></div>`)+
+  `<div class="ai"><div class="h">うーまま×AIのひとこと</div><span id="aiBt"></span></div>
+  <div class="cta"><b>どれから始めるといいかは、家族によって違います。</b>面談で、あなたの家に合う順番を一緒に決めましょう💕</div>`;
+ r.classList.add("show");
+ const top=items.slice().sort((a,b)=>b.v-a.v)[0];
+ const fallback=top?`いちばん効果が大きそうなのは「${top.t}」です。全部いっぺんにやらなくて大丈夫。まずは1つだけ始めてみてね。`:"もうしっかりできていますね。ここからは、収入や将来のお金の話を一緒に整えていきましょう。";
+ aiComment("aiBt",fallback,
+  `あなたは家計の先生「うーまま」の口調で話すアシスタントです。ママ向けに、やさしく短く(150字以内、2〜3文)コメントしてください。金額は下の計算結果だけを使い、新しい数字は作らないこと。
+家族${fam}人。見直しの候補と1年の目安：${items.map(i=>`${i.t} 約${Math.round(i.v)}円`).join("、")||"なし(全部やっている)"}。合計 約${Math.round(total)}円。
+どれから始めると無理がないか、ひとことアドバイスしてください。最後に絵文字を1つつけてください。`);
+ r.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("goB").onclick=shindanB;
+
+/* AIコメント：使えるときだけAIが書く。使えないときは用意した文 */
+let samplerP=null;
+const getSampler=()=>{if(!samplerP){samplerP=(window.claude&&window.claude.use)?window.claude.use("sample").catch(()=>null):Promise.resolve(null)}return samplerP};
+async function aiComment(id,fallback,prompt){
+ const el=$(id); el.textContent="AIがコメントを書いています…";
+ let s=null; try{s=await Promise.race([getSampler(),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){s=null}
+ if(!s){el.textContent=fallback;const h=el.parentElement.querySelector('.h');if(h)h.textContent='うーままのひとこと';return}
+ try{const ac=new AbortController();
+  const res=await s(prompt,{modelTier:"quick",signal:ac.signal,onText:({text})=>{el.textContent=text}});
+  el.textContent=(res&&res.text)?res.text:fallback;
+ }catch(e){el.textContent=fallback;const h=el.parentElement.querySelector('.h');if(h)h.textContent='うーままのひとこと'}
+}
+}
+</script></body></html>

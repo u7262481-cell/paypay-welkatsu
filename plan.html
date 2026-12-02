@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カード決済額の達成プランシート｜うーままの年末大感謝祭 面談特典</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FDF3F1;font-family:"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;color:#4A2630;line-height:1.6}
+.wrap{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+.badge{display:inline-block;background:#5A2E3A;color:#F9DCD3;font-weight:700;font-size:12px;padding:4px 14px;border-radius:20px}
+h1{font-size:28px;line-height:1.3;margin:10px 0 6px;color:#B9616A}
+.lead{font-size:14px;color:#6B3D47}
+.card{background:#fff;border:2px solid #F2C9C1;border-radius:18px;padding:18px 16px;margin-top:16px;box-shadow:0 4px 12px rgba(120,50,60,.08)}
+h2{font-size:18px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+h2 .no{background:#C9787A;color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sel{display:grid;gap:8px}
+.sel label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid #F2DCD7;border-radius:12px;cursor:pointer;font-size:14px}
+.sel label.on{border-color:#C9787A;background:#FBE9E5}
+.sel input{margin-top:5px;accent-color:#B9616A}
+.sel b{display:block;font-size:15px}
+.sel small{color:#8A5560}
+.custom{display:none;margin-top:10px;gap:8px;grid-template-columns:1fr 1fr}
+.custom.show{display:grid}
+.f{font-size:13px;color:#6B3D47}
+.f input{width:100%;margin-top:3px}
+input[type=number]{font-size:16px;padding:8px 10px;border:2px solid #F2DCD7;border-radius:10px;text-align:right;font-family:inherit;color:#4A2630}
+.item{display:grid;grid-template-columns:1fr 118px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed #F2DCD7}
+.item:last-child{border-bottom:none}
+.item .nm{font-size:14px;font-weight:700}
+.item .hint{font-size:11.5px;color:#8A5560;font-weight:400;display:block}
+.item .yen{position:relative}
+.item .yen input{width:100%;padding-right:26px}
+.item .yen:after{content:"円";position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:13px;color:#8A5560}
+.item .chk{grid-column:1/3;font-size:12px;color:#6B3D47;display:flex;gap:6px;align-items:center}
+.item .chk input{accent-color:#B9616A}
+.grp{font-size:13px;font-weight:700;color:#fff;background:#C9787A;border-radius:8px;padding:3px 10px;margin:14px 0 4px;display:inline-block}
+.res{background:linear-gradient(135deg,#5A2E3A,#7A3E4C);color:#FBE7E1;border:none}
+.res h2{color:#F6C9BE}
+.big{font-size:15px}
+.big b{font-size:30px;color:#fff}
+.bar{height:18px;background:rgba(255,255,255,.18);border-radius:10px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#F6C9BE,#E39B90);border-radius:10px;transition:width .3s}
+.ms{margin-top:12px;display:grid;gap:6px}
+.ms div{background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.ms .ok{background:rgba(246,201,190,.28)}
+.msg{margin-top:12px;font-size:14px;background:#FBE7E1;color:#5A2E3A;border-radius:12px;padding:12px}
+.msg b{color:#B9616A}
+.todo{margin-top:10px;font-size:13.5px}
+.todo li{margin-left:18px}
+.note{font-size:11.5px;color:#8A5560;margin-top:18px;line-height:1.7}
+button{font-family:inherit}
+.reset{margin-top:14px;background:none;border:2px solid #C9787A;color:#B9616A;border-radius:20px;padding:6px 16px;font-size:13px;font-weight:700}
+</style></head><body><div class="wrap">
+<span class="badge">うーままの年末大感謝祭 面談特典</span>
+<h1>カード決済額の<br>達成プランシート</h1>
+<p class="lead">カードの入会特典は「決められた期間に、決められた金額を使う」ともらえます。ふだんの支払いをカードに寄せると、いくらまで届くかを計算してみましょう☺️</p>
+
+<div class="card"><h2><span class="no">1</span>目指すカードを選ぶ</h2>
+<div class="sel" id="cards"></div>
+<div class="custom" id="custom">
+ <label class="f">目標の決済額(円)<input type="number" id="cTarget" value="1000000" inputmode="numeric"></label>
+ <label class="f">期間(ヶ月)<input type="number" id="cMonths" value="6" inputmode="numeric"></label>
+</div>
+</div>
+
+<div class="card"><h2><span class="no">2</span>毎月の支払いを入れる</h2>
+<p class="f">だいたいでOKです。「カードで払える」にチェックが入っているものだけ計算します。</p>
+<div id="monthly"></div>
+</div>
+
+<div class="card"><h2><span class="no">3</span>期間中にある大きな支払い</h2>
+<p class="f">期間中に1回だけある支払いを、合計で入れてください。</p>
+<div id="once"></div>
+</div>
+
+<div class="card res"><h2>結果</h2>
+<div class="big" id="r1"></div>
+<div class="bar"><i id="barI"></i></div>
+<div class="f" style="color:#F6C9BE" id="r2"></div>
+<div class="ms" id="ms"></div>
+<div class="msg" id="msg"></div>
+</div>
+
+<button class="reset" id="reset">入力をリセット</button>
+<p class="note">※カードの紹介特典は2026年11月時点の内容です。時期によって変わるので、申込画面で必ず確認してください。<br>※税金や社会保険料のカード払いは、決済手数料がかかることがあります。使えるカードの種類も、それぞれの納付サイトで確認してください。<br>※ふるさと納税・税金・電子マネーへのチャージなど、カード会社によっては特典の対象外になる支払いがあります。対象になるかは、カード会社の規約で確認してください。<br>※この計算は目安です。審査や特典の付与を約束するものではありません。</p>
+</div>
+<script>
+const CARDS=[
+ {id:"agp",name:"アメックス・ゴールド・プリファード",sub:"紹介で最大170,000pt｜6ヶ月で200万円",months:6,target:2000000,
+  ms:[{m:4,amt:1000000,label:"4ヶ月以内に100万円 → 30,000pt"},{m:6,amt:2000000,label:"6ヶ月以内に200万円 → 120,000pt(紹介限定)"}]},
+ {id:"bg",name:"アメックス・ビジネス・グリーン",sub:"紹介で最大100,000pt｜10ヶ月で150万円",months:10,target:1500000,
+  ms:[{m:4,amt:400000,label:"4ヶ月以内に40万円 → 30,000pt"},{m:10,amt:1500000,label:"10ヶ月以内に150万円 → 55,000pt"}]},
+ {id:"custom",name:"そのほかのカード",sub:"目標の金額と期間を自分で入れる",months:6,target:1000000,ms:[]}
+];
+const MONTHLY=[
+ ["固定費",[["電気・ガス・水道","",30000],["スマホ・ネット","",15000],["保険料(月払い)","生命保険・医療保険など",15000],["サブスク","動画・音楽・アプリなど",3000]]],
+ ["毎日の買い物",[["食費","スーパー・ネットスーパー",70000],["日用品・ドラッグストア","",15000],["ガソリン・交通費","",10000],["外食","",10000]]],
+ ["子ども・学び",[["習い事・塾","カード払いできるか確認",15000],["給食費・園の費用","カード払いできるか確認",0]]],
+ ["税金・社会保険(月払い分)",[["国民年金・国民健康保険","会社員の人は0でOK",0]]],
+ ["そのほか",[["通販・ネットショッピング","",20000],["そのほか毎月の支払い","",0]]]
+];
+const ONCE=[["ふるさと納税","年末までの寄附",50000],["住民税・固定資産税・自動車税","カード払いできる自治体なら",0],["保険の年払い・車検","",0],["家電・家具・旅行など","予定しているもの",0],["そのほか","",0]];
+const NOTPAY=["習い事・塾","給食費・園の費用","国民年金・国民健康保険"];
+let st={card:"agp",m:{},o:{},chk:{},cT:1000000,cM:6};
+try{const s=JSON.parse(localStorage.getItem("planSheet2026")||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("planSheet2026",JSON.stringify(st))}catch(e){}};
+const yen=n=>Math.round(n).toLocaleString()+"円";
+const $=id=>document.getElementById(id);
+function build(){
+ $("cards").innerHTML=CARDS.map(c=>`<label class="${st.card===c.id?"on":""}"><input type="radio" name="card" value="${c.id}" ${st.card===c.id?"checked":""}><span><b>${c.name}</b><small>${c.sub}</small></span></label>`).join("");
+ $("custom").classList.toggle("show",st.card==="custom");
+ $("cTarget").value=st.cT;$("cMonths").value=st.cM;
+ const row=(key,nm,hint,def,grp)=>{const v=st[grp][key]??def;const c=st.chk[key]??!NOTPAY.includes(nm);
+  return `<div class="item"><div class="nm">${nm}<span class="hint">${hint}</span></div><div class="yen"><input type="number" inputmode="numeric" min="0" step="1000" data-g="${grp}" data-k="${key}" value="${v}"></div><label class="chk"><input type="checkbox" data-c="${key}" ${c?"checked":""}>カードで払える</label></div>`};
+ $("monthly").innerHTML=MONTHLY.map(([g,list])=>`<div class="grp">${g}</div>`+list.map(([nm,h,d])=>row("m_"+nm,nm,h,d,"m")).join("")).join("");
+ $("once").innerHTML=ONCE.map(([nm,h,d])=>row("o_"+nm,nm,h,d,"o")).join("");
+}
+function calc(){
+ const c=CARDS.find(x=>x.id===st.card);
+ const months=c.id==="custom"?Math.max(1,+st.cM||1):c.months, target=c.id==="custom"?(+st.cT||0):c.target;
+ let mon=0,once=0,miss=[];
+ MONTHLY.forEach(([g,l])=>l.forEach(([nm,h,d])=>{const k="m_"+nm,v=+(st.m[k]??d)||0,ok=st.chk[k]??!NOTPAY.includes(nm);if(ok)mon+=v;else if(v>0)miss.push([nm,v,true])}));
+ ONCE.forEach(([nm,h,d])=>{const k="o_"+nm,v=+(st.o[k]??d)||0,ok=st.chk[k]??true;if(ok)once+=v;else if(v>0)miss.push([nm,v,false])});
+ const total=mon*months+once, pct=target?Math.min(100,total/target*100):0;
+ $("r1").innerHTML=`${months}ヶ月でカード払いできる金額<br><b>${yen(total)}</b>`;
+ $("barI").style.width=pct+"%";
+ $("r2").textContent=`目標 ${yen(target)} の ${Math.floor(target?total/target*100:0)}%(毎月 ${yen(mon)}＋大きな支払い ${yen(once)})`;
+ $("ms").innerHTML=(c.ms.length?c.ms:[{m:months,amt:target,label:`${months}ヶ月以内に${yen(target)}`}]).map(x=>{
+   const got=mon*Math.min(x.m,months)+once; const ok=got>=x.amt;
+   return `<div class="${ok?"ok":""}">${ok?"達成できそう":"あと "+yen(x.amt-got)}｜${x.label}</div>`}).join("");
+ const gap=target-total;
+ let h="";
+ if(gap<=0){h=`<b>達成できそうです！</b>あとは、期間の最初の月から支払いをカードに切り替えるだけ☺️ 大きな支払いが期間内に入るように、入会のタイミングも合わせましょう。`}
+ else{h=`あと <b>${yen(gap)}</b>(毎月だと約<b>${yen(gap/months)}</b>)足りません。`;
+  if(miss.length)h+=`<div class="todo">まずは、カード払いにできないか確認したいもの：<ul>${miss.map(([n,v,m])=>`<li>${n}(${m?"毎月":"1回"} ${yen(v)})</li>`).join("")}</ul></div>`;
+  h+=`<div class="todo" style="margin-top:8px">足りない分の埋め方は、あなたの家計に合わせて<b>面談で一緒に考えましょう</b>💕</div>`}
+ $("msg").innerHTML=h;
+}
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.g){st[t.dataset.g][t.dataset.k]=+t.value||0}
+ if(t.id==="cTarget")st.cT=+t.value||0; if(t.id==="cMonths")st.cM=+t.value||1;
+ save();calc()});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.name==="card"){st.card=t.value;save();build();calc()}
+ if(t.dataset.c){st.chk[t.dataset.c]=t.checked;save();calc()}});
+$("reset").onclick=()=>{st={card:"agp",m:{},o:{},chk:{},cT:1000000,cM:6};save();build();calc()};
+build();calc();
+</script></body></html>
