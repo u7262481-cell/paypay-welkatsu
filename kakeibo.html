@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>うーままのオリジナル家計簿メーカー 🐰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+  :root{
+    --pink:#d8a7b1; --pink-dark:#b9838f; --pink-deep:#9c6874; --cream:#faf5f2; --card:#ffffff;
+    --text:#5b4a4f; --sub:#8f7880; --mint:#b3cfc2; --mint-dark:#5f9580; --yellow:#e8d9b0; --gold:#a3854a;
+    --lav:#cfc3dd; --blue:#bccfdb; --orange:#dfc0ab; --line:#eadde0;
+    --shadow:0 4px 14px rgba(185,131,143,.16);
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","Yu Gothic UI",sans-serif;
+    background:var(--cream); color:var(--text); max-width:560px; margin:0 auto; padding-bottom:40px;
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(135deg,#e0bdc5,#d8a7b1);
+    padding:20px 20px 16px; border-radius:0 0 26px 26px; text-align:center; box-shadow:var(--shadow);
+  }
+  header h1{font-size:1.2rem; color:#fff; letter-spacing:.04em; font-weight:900;}
+  header .sub{font-size:.75rem; color:#fff; opacity:.95; margin-top:2px;}
+  main{padding:16px 14px 0;}
+  .page{display:none;}
+  .page.active{display:block; animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--card); border-radius:18px; padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow);}
+  .card h2{font-size:1rem; margin-bottom:6px; color:var(--pink-deep); font-weight:900;}
+  .lead{font-size:.85rem; color:var(--sub); margin-bottom:12px;}
+  .q{margin-bottom:18px;}
+  .q:last-child{margin-bottom:0;}
+  .q .ql{font-size:.92rem; font-weight:700; margin-bottom:8px; display:block;}
+  .q .hint{font-size:.74rem; color:var(--sub); margin-top:5px;}
+
+  /* progress */
+  .prog{display:flex; gap:6px; margin:2px 0 14px;}
+  .prog span{flex:1; height:8px; border-radius:99px; background:#eedfe2;}
+  .prog span.on{background:linear-gradient(90deg,#d8a7b1,#b9838f);}
+  .stepno{font-size:.78rem; color:var(--sub); text-align:center; margin-bottom:6px;}
+
+  /* choices */
+  .choices{display:grid; grid-template-columns:repeat(2,1fr); gap:8px;}
+  .choices.c3{grid-template-columns:repeat(3,1fr);}
+  .choices button{
+    padding:12px 6px; border:2px solid var(--line); background:#fff; border-radius:14px;
+    font-size:.88rem; color:var(--text); cursor:pointer; font-family:inherit; min-height:48px;
+  }
+  .choices button .ic{display:block; font-size:1.3rem; line-height:1.2;}
+  .choices button.on{border-color:var(--pink-dark); background:#f5eaec; color:var(--pink-deep); font-weight:700;}
+
+  /* money inputs */
+  .money{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line);}
+  .money:last-child{border-bottom:none;}
+  .money .nm{flex:1; font-size:.9rem;}
+  .money .nm small{display:block; font-size:.7rem; color:var(--sub);}
+  .money .in{display:flex; align-items:center; gap:4px; width:46%;}
+  .money input{
+    width:100%; padding:10px 10px; border:2px solid var(--line); border-radius:12px;
+    font-size:1rem; font-family:inherit; color:var(--text); background:#fff; outline:none; text-align:right;
+  }
+  .money input:focus, .big input:focus{border-color:var(--pink);}
+  .money .yen{font-size:.8rem; color:var(--sub);}
+  .big{display:flex; align-items:center; gap:6px;}
+  .big input{
+    flex:1; padding:14px; border:2px solid var(--line); border-radius:14px; font-size:1.5rem; font-weight:700;
+    text-align:right; font-family:inherit; color:var(--text); outline:none;
+  }
+  .sec-t{font-size:.8rem; font-weight:700; color:var(--pink-dark); margin:4px 0 2px; padding-top:6px;}
+
+  .btn{
+    display:block; width:100%; padding:15px; border:none; border-radius:16px;
+    background:linear-gradient(135deg,#d8a7b1,#b9838f); color:#fff; font-size:1.05rem;
+    font-weight:700; cursor:pointer; font-family:inherit; box-shadow:var(--shadow); text-align:center; text-decoration:none;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn.mint{background:linear-gradient(135deg,#a9cbbb,#7fb09a);}
+  .btn.gold{background:linear-gradient(135deg,#e6cf96,#c7a85e);}
+  .btn.ghost{background:#fff; color:var(--pink-dark); border:2px solid var(--pink); box-shadow:none;}
+  .navbtns{display:flex; gap:10px; margin-top:4px;}
+  .navbtns .btn.ghost{flex:0 0 34%;}
+
+  /* result */
+  .hero{text-align:center; padding:22px 16px;}
+  .hero .lbl{font-size:.82rem; color:var(--sub);}
+  .ring{width:180px; height:180px; margin:10px auto 6px; position:relative;}
+  .ring svg{width:100%; height:100%; transform:rotate(-90deg);}
+  .ring .c{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring .c .pct{font-size:2.1rem; font-weight:900; line-height:1;}
+  .ring .c .of{font-size:.72rem; color:var(--sub); margin-top:4px;}
+  .judge{display:inline-block; padding:6px 16px; border-radius:99px; font-weight:700; font-size:.9rem; margin-top:6px;}
+  .judge.ok{background:#e3efe9; color:var(--mint-dark);}
+  .judge.ng{background:#f5e4e7; color:var(--pink-deep);}
+  .msg{font-size:.86rem; margin-top:10px;}
+
+  .sum-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;}
+  .sum{background:#fff; border-radius:16px; padding:12px 10px; box-shadow:var(--shadow); text-align:center;}
+  .sum .t{font-size:.72rem; color:var(--sub);}
+  .sum .v{font-size:1.1rem; font-weight:900; margin-top:2px;}
+  .sum.inc .v{color:var(--mint-dark);}
+  .sum.exp .v{color:var(--pink-deep);}
+  .sum.sav{background:linear-gradient(135deg,#f7eed8,#ecdcb4);}
+  .sum.sav .v{color:var(--gold);}
+  .sum.goal .v{color:#6f88a8;}
+
+  .bar4{margin:4px 0 2px;}
+  .b4{margin-bottom:12px;}
+  .b4 .top{display:flex; justify-content:space-between; font-size:.84rem; margin-bottom:4px;}
+  .b4 .top b{font-weight:700;}
+  .b4 .bar{height:14px; background:#f0e5e7; border-radius:99px; overflow:hidden;}
+  .b4 .fill{height:100%; border-radius:99px;}
+
+  table.sheet{width:100%; border-collapse:collapse; font-size:.82rem; margin-top:6px;}
+  table.sheet th{background:#f5eaec; color:var(--pink-deep); font-weight:700; padding:7px 8px; text-align:left;}
+  table.sheet td{padding:7px 8px; border-bottom:1px solid #f1e6e8;}
+  table.sheet td.r{text-align:right; white-space:nowrap;}
+  table.sheet tr.st td{font-weight:700; background:#fbf6f7;}
+  .tabs{display:flex; gap:6px; margin-bottom:10px;}
+  .tabs button{flex:1; padding:9px 4px; border:2px solid var(--line); background:#fff; border-radius:12px; font-family:inherit; font-size:.82rem; color:var(--sub); cursor:pointer;}
+  .tabs button.on{border-color:var(--pink-dark); color:var(--pink-deep); background:#f5eaec; font-weight:700;}
+
+  .tip{background:#fff8ec; border-radius:14px; padding:12px 14px; font-size:.82rem; margin-top:10px;}
+  .tip b{color:var(--gold);}
+  .cta{background:linear-gradient(135deg,#f5e6e9,#fbf2f4); border:2px solid #ecd2d8;}
+  .cta p{font-size:.86rem; margin-bottom:12px;}
+  .gap{height:10px;}
+  .note{font-size:.7rem; color:var(--sub); margin-top:8px;}
+  .toast{
+    position:fixed; left:50%; bottom:30px; transform:translateX(-50%);
+    background:var(--pink-dark); color:#fff; padding:10px 22px; border-radius:99px;
+    font-size:.9rem; opacity:0; pointer-events:none; transition:opacity .3s; z-index:99; white-space:nowrap; box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;}
+  .welcome li{font-size:.86rem; margin:0 0 6px 1.2em;}
+  footer{text-align:center; font-size:.7rem; color:var(--sub); margin-top:18px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>うーままのオリジナル家計簿メーカー 🐰</h1>
+  <div class="sub">質問に答えるだけで、あなた専用の支出管理表ができるよ</div>
+</header>
+
+<main>
+  <!-- 0: はじめに -->
+  <section class="page active" id="p0">
+    <div class="card welcome">
+      <h2>こんにちは、うーままです🌸</h2>
+      <p class="lead">家計簿って、項目を決めるところでつまずきがち…。<br>この家計簿メーカーなら、5つの質問に答えるだけで<b>あなたの家族に合わせた家計簿</b>ができあがります✨</p>
+      <ul>
+        <li>かかる時間は3分くらい</li>
+        <li>金額は「だいたい」でOK。わからないところは空けたままで大丈夫</li>
+        <li>できた家計簿はスマホに保存＆スプレッドシートでダウンロードできます</li>
+      </ul>
+      <div class="gap"></div>
+      <button class="btn" onclick="go(1)">はじめる 🐰</button>
+      <p class="note">※入力した内容は、このスマホの中にだけ保存されます。どこにも送信されません。</p>
+    </div>
+  </section>
+
+  <!-- 1: 家族のこと -->
+  <section class="page" id="p1">
+    <div class="stepno">STEP 1 / 5</div>
+    <div class="prog" data-step="1"></div>
+    <div class="card">
+      <h2>おうちのこと 🏠</h2>
+      <p class="lead">あなたに合った項目だけを出すために教えてね</p>
+      <div class="q">
+        <span class="ql">家族構成は？</span>
+        <div class="choices" data-key="family">
+          <button data-v="single"><span class="ic">🙋‍♀️</span>ひとり暮らし</button>
+          <button data-v="couple"><span class="ic">👫</span>夫婦ふたり</button>
+          <button data-v="kids"><span class="ic">👨‍👩‍👧</span>子育て中</button>
+          <button data-v="other"><span class="ic">👪</span>その他（親と同居など）</button>
+        </div>
+      </div>
+      <div class="q" id="q-kids" style="display:none">
+        <span class="ql">お子さんは何人？</span>
+        <div class="choices c3" data-key="kids">
+          <button data-v="1">1人</button><button data-v="2">2人</button><button data-v="3">3人以上</button>
+        </div>
+      </div>
+      <div class="q">
+        <span class="ql">住まいは？</span>
+        <div class="choices c3" data-key="house">
+          <button data-v="rent">賃貸</button><button data-v="own">持ち家</button><button data-v="free">実家・社宅など</button>
+        </div>
+      </div>
+      <div class="q">
+        <span class="ql">車はありますか？</span>
+        <div class="choices" data-key="car">
+          <button data-v="yes">🚗 ある</button><button data-v="no">🚃 ない</button>
+        </div>
+      </div>
+      <div class="q">
+        <span class="ql">世帯の働き方は？</span>
+        <div class="choices" data-key="work">
+          <button data-v="company">会社員・パート中心</button><button data-v="self">自営業・フリーランスあり</button>
+        </div>
+        <p class="hint">自営業の方は、国民健康保険・国民年金を「社会保険料」に入れます</p>
+      </div>
+    </div>
+    <div class="navbtns"><button class="btn ghost" onclick="go(0)">もどる</button><button class="btn" onclick="next1()">つぎへ</button></div>
+  </section>
+
+  <!-- 2: 収入 -->
+  <section class="page" id="p2">
+    <div class="stepno">STEP 2 / 5</div>
+    <div class="prog" data-step="2"></div>
+    <div class="card">
+      <h2>毎月の収入 💰</h2>
+      <p class="lead">世帯の<b>手取り</b>（口座に入る金額）の合計を入れてね。ボーナスは入れなくてOK。</p>
+      <div class="big"><input type="text" inputmode="numeric" id="income" placeholder="例）280,000"><span class="yen">円/月</span></div>
+      <p class="hint" style="font-size:.74rem;color:var(--sub);margin-top:8px">共働きなら2人分を合計してね</p>
+    </div>
+    <div class="navbtns"><button class="btn ghost" onclick="go(1)">もどる</button><button class="btn" onclick="next2()">つぎへ</button></div>
+  </section>
+
+  <!-- 3: 毎月の固定費 -->
+  <section class="page" id="p3">
+    <div class="stepno">STEP 3 / 5</div>
+    <div class="prog" data-step="3"></div>
+    <div class="card">
+      <h2>毎月の固定費 🔒</h2>
+      <p class="lead">毎月だいたい同じ金額が出ていくもの。通帳やカード明細を見ながらだとカンタンだよ。</p>
+      <div id="list-fixed"></div>
+    </div>
+    <div class="navbtns"><button class="btn ghost" onclick="go(2)">もどる</button><button class="btn" onclick="go(4)">つぎへ</button></div>
+  </section>
+
+  <!-- 4: 毎月の変動費 -->
+  <section class="page" id="p4">
+    <div class="stepno">STEP 4 / 5</div>
+    <div class="prog" data-step="4"></div>
+    <div class="card">
+      <h2>毎月の変動費 🛍</h2>
+      <p class="lead">月によって変わるもの。「先月くらい」の金額でOK！</p>
+      <div id="list-var"></div>
+    </div>
+    <div class="navbtns"><button class="btn ghost" onclick="go(3)">もどる</button><button class="btn" onclick="go(5)">つぎへ</button></div>
+  </section>
+
+  <!-- 5: 不定期 -->
+  <section class="page" id="p5">
+    <div class="stepno">STEP 5 / 5</div>
+    <div class="prog" data-step="5"></div>
+    <div class="card">
+      <h2>年に数回の出費 📅</h2>
+      <p class="lead">毎月じゃないけど、毎年かならず来る出費。<b>1年分の金額</b>を入れてね。家計簿では12で割って毎月分にします。</p>
+      <div id="list-year"></div>
+    </div>
+    <div class="navbtns"><button class="btn ghost" onclick="go(4)">もどる</button><button class="btn" onclick="finish()">家計簿をつくる ✨</button></div>
+  </section>
+
+  <!-- 6: 結果 -->
+  <section class="page" id="p6">
+    <div class="card hero">
+      <div class="lbl">収入のうち、4つの支出が占める割合</div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#f0e5e7" stroke-width="14"/><circle id="ringFill" cx="60" cy="60" r="50" fill="none" stroke="#b9838f" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 314"/><circle id="ringLine" cx="60" cy="60" r="50" fill="none" stroke="#5f9580" stroke-width="16" stroke-dasharray="1.5 312.5" stroke-dashoffset="-218.3"/></svg>
+        <div class="c"><div class="pct" id="rPct">0%</div><div class="of">目安は70%まで</div></div>
+      </div>
+      <div id="rJudge" class="judge ok">いい感じ！</div>
+      <p class="msg" id="rMsg"></p>
+    </div>
+
+    <div class="sum-grid">
+      <div class="sum inc"><div class="t">手取り収入（月）</div><div class="v" id="sInc">0円</div></div>
+      <div class="sum exp"><div class="t">4つの支出（月）</div><div class="v" id="sExp">0円</div></div>
+      <div class="sum sav"><div class="t">貯蓄・投資にまわせる額</div><div class="v" id="sSav">0円</div></div>
+      <div class="sum goal"><div class="t">目標（収入の3割）</div><div class="v" id="sGoal">0円</div></div>
+    </div>
+
+    <div class="card">
+      <h2>4つの支出のバランス</h2>
+      <div class="bar4" id="bars"></div>
+      <p class="note">※年に数回の出費は、1年分を12で割った金額です</p>
+    </div>
+
+    <div class="card">
+      <h2>あなた専用の支出管理表 📋</h2>
+      <div class="tabs">
+        <button class="on" data-t="m">毎月</button><button data-t="y">年に数回（年額）</button>
+      </div>
+      <div id="tblM"></div>
+      <div id="tblY" style="display:none"></div>
+      <div class="tip" id="tipBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>スプレッドシートで使う 📊</h2>
+      <p class="lead">支出管理表と、1〜12月の記録シートが入ったファイルをダウンロードできます。Googleスプレッドシートでもそのまま開けて、計算式も入っています。</p>
+      <button class="btn mint" onclick="downloadXlsx()">ダウンロードする ⬇️</button>
+      <p class="note">Googleスプレッドシートで使うとき：ドライブにアップ →「Googleスプレッドシートで開く」</p>
+    </div>
+
+    <div class="card cta">
+      <h2>この家計簿、面談で一緒に見直そう 🌸</h2>
+      <p>年末大感謝祭の無料面談（45分）では、この表を見ながら「どこを整えれば毎月3万円を貯蓄・投資にまわせるか」を一緒に考えます。ポイ活・ふるさと納税・NISAの使い方まで、あなたの家計に合わせてお話しします☺️</p>
+      <a class="btn" id="ctaLink" href="https://u7262481-cell.github.io/paypay-welkatsu/nenmatsu.html">面談の内容を見る 👀</a>
+    </div>
+
+    <div class="navbtns"><button class="btn ghost" onclick="go(1)" style="flex:1">入力しなおす</button></div>
+  </section>
+
+  <footer>© ズボラなママのお金の先生 うーまま</footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const KEY = 'uumama_kakeibo_maker_v1';
+let st = {family:'', kids:'', house:'', car:'', work:'', income:0, v:{}};
+try{ const s = JSON.parse(localStorage.getItem(KEY)||'null'); if(s) st = Object.assign(st, s); }catch(e){}
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+
+/* ---------- 項目の定義（マネコモの支出管理表に合わせる） ---------- */
+function items(){
+  const kids = st.family==='kids', car = st.car==='yes', own = st.house==='own', self = st.work==='self', free = st.house==='free';
+  const fixed = [
+    {id:'house', nm: own ? '住居費（ローン・管理費）' : (free ? '住居費（家に入れているお金）' : '住居費（家賃・管理費）')},
+    {id:'util', nm:'水道光熱費', sub:'電気・ガス・水道'},
+    self ? {id:'social', nm:'社会保険料', sub:'国民健康保険・国民年金'} : null,
+    {id:'life', nm:'生命保険料', sub:'医療保険・学資保険もここ'},
+    {id:'phone', nm:'通信費', sub:'スマホ・ネット回線'},
+    kids ? {id:'edu', nm:'教育費', sub:'保育料・学校・習いごと'} : null,
+    car ? {id:'carloan', nm:'車関連（固定）', sub:'車のローン・駐車場代'} : null,
+    {id:'sub', nm:'サブスク費', sub:'動画・音楽・アプリなど'},
+  ].filter(Boolean);
+  const vari = [
+    {id:'food', nm:'食費', sub:'外食もふくむ'},
+    {id:'daily', nm:'日用品費'},
+    kids ? {id:'kidsitem', nm:'こども費', sub:'おむつ・おもちゃ・おこづかい'} : null,
+    {id:'cloth', nm:'被服費'},
+    {id:'beauty', nm:'美容費', sub:'美容院・コスメ'},
+    {id:'medical', nm:'医療費'},
+    {id:'trans', nm: car ? '交通費（ガソリンふくむ）' : '交通費'},
+    {id:'fun', nm:'娯楽費', sub:'おでかけ・趣味'},
+  ].filter(Boolean);
+  const yFixed = [
+    {id:'tax', nm: own ? '税金（固定資産税など）' : (car ? '税金（自動車税など）' : '税金'), sub: self ? '住民税・所得税を自分で払う分も' : ''},
+    !free ? {id:'fire', nm:'火災保険料'} : null,
+    car ? {id:'carins', nm:'自動車保険料'} : null,
+    car ? {id:'shaken', nm:'車検費用', sub:'2年に1回なら半分の金額'} : null,
+    {id:'annual', nm:'年会費', sub:'クレカ・Amazonプライムなど'},
+    kids ? {id:'eduy', nm:'教育費（年1回のもの）', sub:'教材・制服・行事など'} : null,
+  ].filter(Boolean);
+  const yVar = [
+    {id:'appliance', nm:'家電・家具'},
+    car ? {id:'carbuy', nm:'車の修理・買いかえ積立'} : null,
+    {id:'event', nm:'冠婚葬祭'},
+    {id:'travel', nm:'帰省・旅行'},
+    kids ? {id:'ceremony', nm:'卒業・入学費用'} : null,
+    {id:'sick', nm:'病気やケガの治療費'},
+    {id:'spare', nm:'予備費', sub:'もしもの時のため'},
+  ].filter(Boolean);
+  return {fixed, vari, yFixed, yVar};
+}
+
+/* ---------- 画面 ---------- */
+function go(n){
+  if(n===3) renderList('list-fixed', [['', items().fixed]], '円/月');
+  if(n===4) renderList('list-var', [['', items().vari]], '円/月');
+  if(n===5){ const it=items(); renderList('list-year', [['固定（毎年ほぼ同じ）', it.yFixed], ['変動（年によって変わる）', it.yVar]], '円/年'); }
+  if(n===6) renderResult();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.prog').forEach(p=>{ const s=+p.dataset.step; p.innerHTML = [1,2,3,4,5].map(i=>`<span class="${i<=s?'on':''}"></span>`).join(''); });
+
+document.querySelectorAll('.choices').forEach(box=>{
+  const key = box.dataset.key;
+  box.querySelectorAll('button').forEach(b=>{
+    if(st[key]===b.dataset.v) b.classList.add('on');
+    b.addEventListener('click', ()=>{
+      box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); st[key]=b.dataset.v; save();
+      if(key==='family') document.getElementById('q-kids').style.display = st.family==='kids' ? '' : 'none';
+    });
+  });
+});
+if(st.family==='kids') document.getElementById('q-kids').style.display='';
+
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800); }
+const num = s => { const n = parseInt(String(s||'').replace(/[^0-9]/g,''),10); return isNaN(n)?0:n; };
+const yen = n => Math.round(n).toLocaleString('ja-JP')+'円';
+
+function next1(){
+  if(!st.family||!st.house||!st.car||!st.work){ toast('全部えらんでね🐰'); return; }
+  if(st.family==='kids' && !st.kids){ toast('お子さんの人数もえらんでね'); return; }
+  go(2);
+}
+const incEl = document.getElementById('income');
+if(st.income) incEl.value = st.income.toLocaleString('ja-JP');
+incEl.addEventListener('input', ()=>{ const n=num(incEl.value); st.income=n; save(); incEl.value = n? n.toLocaleString('ja-JP') : ''; });
+function next2(){ if(!st.income){ toast('手取りの金額を入れてね'); return; } go(3); }
+
+function renderList(id, groups, unit){
+  const el = document.getElementById(id);
+  el.innerHTML = groups.map(([title, list])=>
+    (title?`<div class="sec-t">${title}</div>`:'') +
+    list.map(it=>`<div class="money"><div class="nm">${it.nm}${it.sub?`<small>${it.sub}</small>`:''}</div>
+      <div class="in"><input type="text" inputmode="numeric" data-id="${it.id}" placeholder="0" value="${st.v[it.id]?st.v[it.id].toLocaleString('ja-JP'):''}"><span class="yen">${unit}</span></div></div>`).join('')
+  ).join('');
+  el.querySelectorAll('input').forEach(inp=>inp.addEventListener('input', ()=>{
+    const n=num(inp.value); st.v[inp.dataset.id]=n; save(); inp.value = n? n.toLocaleString('ja-JP') : '';
+  }));
+}
+
+function totals(){
+  const it = items(), v = id => st.v[id]||0, sum = l => l.reduce((a,x)=>a+v(x.id),0);
+  const t = {fixed:sum(it.fixed), vari:sum(it.vari), yFixed:sum(it.yFixed), yVar:sum(it.yVar)};
+  t.month = t.fixed + t.vari + (t.yFixed + t.yVar)/12;
+  t.diff = st.income - t.month;
+  t.ratio = st.income ? t.month/st.income : 0;
+  return {it, t, v};
+}
+
+function finish(){ save(); go(6); }
+
+function renderResult(){
+  const {it, t, v} = totals();
+  const pct = Math.round(t.ratio*1000)/10;
+  document.getElementById('rPct').textContent = pct+'%';
+  const C = 2*Math.PI*50, f = Math.min(t.ratio,1)*C;
+  const ring = document.getElementById('ringFill');
+  ring.setAttribute('stroke-dasharray', `${f} ${C}`);
+  ring.setAttribute('stroke', t.ratio<=0.7 ? '#7fb09a' : '#b9838f');
+  document.getElementById('ringLine').setAttribute('stroke-dashoffset', -(C*0.7));
+  const J = document.getElementById('rJudge'), M = document.getElementById('rMsg');
+  if(t.ratio<=0.7){ J.className='judge ok'; J.textContent='いい感じ！7割以内です🌿';
+    M.innerHTML = `毎月<b>${yen(t.diff)}</b>を貯蓄・投資にまわせる計算です。次は「何にまわすか」を決めていこう✨`; }
+  else { J.className='judge ng'; J.textContent='7割をこえています';
+    const need = t.month - st.income*0.7;
+    M.innerHTML = `支出をあと<b>${yen(need)}</b>おさえると、7割に届きます。ポイ活やふるさと納税で、がまんせずに減らせるところもあるよ☺️`; }
+
+  document.getElementById('sInc').textContent = yen(st.income);
+  document.getElementById('sExp').textContent = yen(t.month);
+  document.getElementById('sSav').textContent = yen(Math.max(t.diff,0));
+  document.getElementById('sGoal').textContent = yen(st.income*0.3);
+
+  const parts = [['毎月の固定費', t.fixed, '#d8a7b1'],['毎月の変動費', t.vari, '#e8c9a8'],['年に数回の固定費（÷12）', t.yFixed/12, '#b3cfc2'],['年に数回の変動費（÷12）', t.yVar/12, '#bccfdb']];
+  document.getElementById('bars').innerHTML = parts.map(([n,val,c])=>{
+    const p = st.income ? Math.min(val/st.income*100,100) : 0;
+    return `<div class="b4"><div class="top"><b>${n}</b><span>${yen(val)}（収入の${Math.round(p*10)/10}%）</span></div><div class="bar"><div class="fill" style="width:${p}%;background:${c}"></div></div></div>`;
+  }).join('');
+
+  const tbl = (title, list, total) => `<table class="sheet"><tr><th>${title}</th><th style="text-align:right">金額</th></tr>`+
+    list.map(x=>`<tr><td>${x.nm}</td><td class="r">${v(x.id)?yen(v(x.id)):'－'}</td></tr>`).join('')+
+    `<tr class="st"><td>小計</td><td class="r">${yen(total)}</td></tr></table>`;
+  document.getElementById('tblM').innerHTML = tbl('支出①固定費', it.fixed, t.fixed) + '<div class="gap"></div>' + tbl('支出②変動費', it.vari, t.vari);
+  document.getElementById('tblY').innerHTML = tbl('支出①固定費（年額）', it.yFixed, t.yFixed) + '<div class="gap"></div>' + tbl('支出②変動費（年額）', it.yVar, t.yVar);
+
+  // ひとことアドバイス（一番大きい変動費）
+  const top = it.vari.map(x=>[x, v(x.id)]).sort((a,b)=>b[1]-a[1])[0];
+  const tips = {
+    food:'食費は、株主優待やポイント還元を使うと、量を減らさずに下げられることが多いよ。',
+    daily:'日用品は、ふるさと納税の返礼品やポイント払いにすると、家計からの出費をへらせるよ。',
+    cloth:'被服費と娯楽費が重なっていないか、一度見てみよう。',
+    beauty:'美容費は、ポイントサイト経由の予約やクーポンで下げられることも。',
+    fun:'娯楽費は「ゼロにする」より「ポイントでまかなう」がズボラさん向き☺️',
+    kidsitem:'こども費は、ウエル活やドラッグストアのポイントでまかなえる部分があるよ。',
+    trans:'交通費は、カードやキャッシュレス払いのポイントをしっかり回収しよう。',
+    medical:'医療費は、年間10万円をこえたら医療費控除の対象になるかも。',
+  };
+  const tb = document.getElementById('tipBox');
+  if(top && top[1]>0 && tips[top[0].id]){ tb.style.display=''; tb.innerHTML = `<b>うーままのひとこと🐰</b><br>いちばん大きい変動費は「${top[0].nm}」でした。${tips[top[0].id]}`; }
+  else tb.style.display='none';
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  document.getElementById('tblM').style.display = b.dataset.t==='m'?'':'none';
+  document.getElementById('tblY').style.display = b.dataset.t==='y'?'':'none';
+}));
+
+/* ---------- Excel（スプレッドシート）出力 ---------- */
+function downloadXlsx(){
+  if(typeof XLSX==='undefined'){ toast('読みこみ中…もう一度押してね'); return; }
+  const {it, v} = totals();
+  const wb = XLSX.utils.book_new();
+
+  // シート1：支出管理表（マネコモ形式）
+  const rows = [], cell = (r,c,val)=>{ rows[r] = rows[r]||[]; rows[r][c]=val; };
+  cell(0,1,'支出管理表（うーままのオリジナル家計簿）');
+  cell(2,1,'収入(月) 合計'); cell(2,3,st.income);
+  cell(3,1,'４つの支出 合計'); cell(3,5,'※上限7割までに抑える');
+  cell(4,1,'差額'); cell(4,5,'※残り3割は貯蓄or投資へ回す');
+  cell(2,8,'貯蓄or投資'); cell(3,8,'項目'); cell(3,9,'金額'); cell(4,8,'貯蓄'); cell(5,8,'金融投資'); cell(6,8,'合計');
+  cell(7,1,'家計管理'); cell(8,1,'毎月');
+  cell(9,1,'支出①固定費'); cell(9,5,'支出②変動費');
+  cell(10,1,'項目'); cell(10,2,'メモ'); cell(10,3,'金額'); cell(10,5,'項目'); cell(10,6,'メモ'); cell(10,7,'金額');
+  const n1 = Math.max(it.fixed.length, it.vari.length);
+  for(let i=0;i<n1;i++){
+    if(it.fixed[i]){ cell(11+i,1,it.fixed[i].nm); cell(11+i,3,v(it.fixed[i].id)); }
+    if(it.vari[i]){ cell(11+i,5,it.vari[i].nm); cell(11+i,7,v(it.vari[i].id)); }
+  }
+  const mEnd = 11+n1, mSubRow = mEnd+1;            // 0-based
+  cell(mSubRow,1,'小計'); cell(mSubRow,5,'小計');
+  const yHead = mSubRow+2;
+  cell(yHead,1,'不定期（年額）');
+  cell(yHead+1,1,'支出①固定費'); cell(yHead+1,5,'支出②変動費');
+  cell(yHead+2,1,'項目'); cell(yHead+2,2,'メモ'); cell(yHead+2,3,'金額'); cell(yHead+2,5,'項目'); cell(yHead+2,6,'メモ'); cell(yHead+2,7,'金額');
+  const n2 = Math.max(it.yFixed.length, it.yVar.length), yStart = yHead+3;
+  for(let i=0;i<n2;i++){
+    if(it.yFixed[i]){ cell(yStart+i,1,it.yFixed[i].nm); cell(yStart+i,3,v(it.yFixed[i].id)); }
+    if(it.yVar[i]){ cell(yStart+i,5,it.yVar[i].nm); cell(yStart+i,7,v(it.yVar[i].id)); }
+  }
+  const ySubRow = yStart+n2;
+  cell(ySubRow,1,'小計'); cell(ySubRow,5,'小計');
+  cell(ySubRow+2,1,'※不定期の出費は、1年分を12で割って「４つの支出 合計」に入れています');
+  for(let r=0;r<rows.length;r++) rows[r] = rows[r]||[];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  const A = (c,r)=>XLSX.utils.encode_cell({c, r});   // r: 0-based
+  const R = r => r+1;                                 // Excel行番号
+  const f = (c,r,formula,fmt)=>{ ws[A(c,r)] = {t:'n', f:formula, z:fmt||'#,##0'}; };
+  f(3,mSubRow,`SUM(D${R(11)}:D${R(mEnd-1)})`); f(7,mSubRow,`SUM(H${R(11)}:H${R(mEnd-1)})`);
+  f(3,ySubRow,`SUM(D${R(yStart)}:D${R(ySubRow-1)})`); f(7,ySubRow,`SUM(H${R(yStart)}:H${R(ySubRow-1)})`);
+  f(3,3,`D${R(mSubRow)}+H${R(mSubRow)}+(D${R(ySubRow)}+H${R(ySubRow)})/12`);
+  f(4,3,`IF(D3=0,0,D4/D3)`,'0.0%');
+  f(3,4,`D3-D4`); f(4,4,`IF(D3=0,0,D5/D3)`,'0.0%');
+  f(9,6,`SUM(J5:J6)`);
+  Object.keys(ws).forEach(k=>{ if(k[0]!=='!' && ws[k].t==='n' && !ws[k].z) ws[k].z='#,##0'; });
+  ws['!ref'] = XLSX.utils.encode_range({s:{c:0,r:0}, e:{c:9, r:ySubRow+2}});
+  ws['!cols'] = [{wch:2},{wch:24},{wch:14},{wch:12},{wch:8},{wch:24},{wch:14},{wch:12},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws, '支出管理表');
+
+  // シート2：1〜12月の記録
+  const all = [
+    ['毎月の固定費', it.fixed, false], ['毎月の変動費', it.vari, false],
+    ['年に数回の固定費', it.yFixed, true], ['年に数回の変動費', it.yVar, true]
+  ];
+  const head = ['項目','予算（月）', ...Array.from({length:12},(_,i)=>`${i+1}月`), '合計', '平均'];
+  const rec = [['1〜12月の記録（使った金額を入れていこう）'], [], head];
+  const totalRows = [];
+  all.forEach(([title, list, yearly])=>{
+    rec.push([title]);
+    list.forEach(x=>{ rec.push([x.nm, yearly ? Math.round(v(x.id)/12) : v(x.id)]); });
+  });
+  const ws2 = XLSX.utils.aoa_to_sheet(rec);
+  const colL = c => XLSX.utils.encode_col(c);
+  for(let r=3;r<rec.length;r++){
+    if(rec[r].length>=2){
+      ws2[A(14,r)] = {t:'n', f:`SUM(C${r+1}:N${r+1})`, z:'#,##0'};
+      ws2[A(15,r)] = {t:'n', f:`IF(COUNT(C${r+1}:N${r+1})=0,0,AVERAGE(C${r+1}:N${r+1}))`, z:'#,##0'};
+      if(ws2[A(1,r)]) ws2[A(1,r)].z='#,##0';
+    }
+  }
+  const last = rec.length;
+  ws2[A(0,last)] = {t:'s', v:'合計'};
+  for(let c=1;c<=15;c++) ws2[A(c,last)] = {t:'n', f:`SUM(${colL(c)}4:${colL(c)}${last})`, z:'#,##0'};
+  ws2[A(0,last+1)] = {t:'s', v:'収入（手取り）'};
+  ws2[A(1,last+1)] = {t:'n', v:st.income, z:'#,##0'};
+  ws2[A(0,last+2)] = {t:'s', v:'収入に対する割合'};
+  for(let c=1;c<=13;c++) ws2[A(c,last+2)] = {t:'n', f:`IF($B$${last+2}=0,0,${colL(c)}${last+1}/$B$${last+2})`, z:'0.0%'};
+  ws2['!ref'] = XLSX.utils.encode_range({s:{c:0,r:0}, e:{c:15, r:last+2}});
+  ws2['!cols'] = [{wch:24},{wch:11}, ...Array(12).fill({wch:9}), {wch:11},{wch:10}];
+  ws2['!freeze'] = {xSplit:2, ySplit:3};
+  XLSX.utils.book_append_sheet(wb, ws2, '1〜12月の記録');
+
+  const d = new Date(), fn = `うーままのオリジナル家計簿_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.xlsx`;
+  XLSX.writeFile(wb, fn);
+  toast('ダウンロードしたよ🐰');
+}
+
+// 途中まで入力済みなら結果から見られるように
+if(st.income && Object.keys(st.v).length) {
+  const b = document.createElement('button'); b.className='btn mint'; b.style.marginTop='10px';
+  b.textContent='前回つくった家計簿を見る'; b.onclick=()=>go(6);
+  document.querySelector('#p0 .card').appendChild(b);
+}
+</script>
+</body>
+</html>
